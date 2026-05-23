@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0b0e15"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="description" content="A-02 — Inspección Visual y Levantamiento de Estado Actual — Fase 2 — Concreto Armado"/>
+<title>A-02 · Inspector Estructural · Concreto Armado</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+
+<!-- SheetJS para exportar Excel -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-shell">
+
+<!-- ═══════════════════ TOP BAR ═══════════════════ -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-badge">A-02</div>
+    <div class="brand-info">
+      <div class="brand-title">Inspector Estructural</div>
+      <div class="brand-sub">Inspección Visual · Fase 2 · Concreto Armado</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline btn-sm" onclick="APP.exportXLSX()" title="Exportar Excel">
+      <span class="btn-ico">⬇</span><span class="btn-lbl">Excel</span>
+    </button>
+    <button class="btn btn-outline btn-sm" onclick="APP.exportCSV()" title="Exportar CSV">
+      <span class="btn-ico">⬇</span><span class="btn-lbl">CSV</span>
+    </button>
+    <button class="btn btn-outline btn-sm" onclick="APP.exportPhotosZip()" title="Descargar fotos">
+      <span class="btn-ico">🖼</span><span class="btn-lbl">Fotos</span>
+    </button>
+  </div>
+</header>
+
+<!-- ═══════════════════ TABS ═══════════════════ -->
+<nav class="tabs-bar" role="tablist">
+  <button class="tab-btn active" role="tab" onclick="APP.switchTab('datos',this)">
+    <span class="tab-ico">📋</span><span class="tab-txt">Obra</span>
+  </button>
+  <button class="tab-btn" role="tab" onclick="APP.switchTab('elementos',this)">
+    <span class="tab-ico">🏗</span><span class="tab-txt">Elementos <span id="el-count-badge" class="count-badge"></span></span>
+  </button>
+  <button class="tab-btn" role="tab" onclick="APP.switchTab('fisuras',this)">
+    <span class="tab-ico">📏</span><span class="tab-txt">Fisurómetro</span>
+  </button>
+  <button class="tab-btn" role="tab" onclick="APP.switchTab('fotos',this)">
+    <span class="tab-ico">📷</span><span class="tab-txt">Galería <span id="photo-count-badge" class="count-badge"></span></span>
+  </button>
+  <button class="tab-btn" role="tab" onclick="APP.switchTab('docs',this)">
+    <span class="tab-ico">📁</span><span class="tab-txt">Documentos</span>
+  </button>
+  <button class="tab-btn" role="tab" onclick="APP.switchTab('resumen',this)">
+    <span class="tab-ico">📊</span><span class="tab-txt">Resumen</span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════════
+     PANEL 1: DATOS GENERALES DE OBRA
+══════════════════════════════════════════ -->
+<div id="panel-datos" class="panel active" role="tabpanel">
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">01</span> Identificación de la Obra</h2>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="g-obra">Nombre de la Obra / Proyecto <span class="req">*</span></label>
+        <input id="g-obra" class="field-input" type="text" placeholder="Ej: Edificio Multifamiliar Los Andes — Bloque A" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="g-codigo">Código del Informe <span class="req">*</span></label>
+        <input id="g-codigo" class="field-input" type="text" placeholder="A-02-2025-001" value="A-02-">
+      </div>
+      <div>
+        <label class="field-label" for="g-fase">Fase de Inspección</label>
+        <select id="g-fase" class="field-input">
+          <option value="Fase 2 — Levantamiento de Estado Actual" selected>Fase 2 — Levantamiento de Estado Actual</option>
+          <option value="Fase 1 — Reconocimiento Preliminar">Fase 1 — Reconocimiento Preliminar</option>
+          <option value="Fase 3 — Diagnóstico Estructural">Fase 3 — Diagnóstico Estructural</option>
+          <option value="Fase 4 — Evaluación de Daños">Fase 4 — Evaluación de Daños</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="g-ubic">Ubicación / Dirección Completa <span class="req">*</span></label>
+        <input id="g-ubic" class="field-input" type="text" placeholder="Ej: Jr. Titicaca 145, Juliaca, Puno, Perú">
+      </div>
+    </div>
+
+    <div class="field-group cols-3">
+      <div>
+        <label class="field-label" for="g-lat">Latitud (°)</label>
+        <input id="g-lat" class="field-input" type="number" placeholder="-15.4893" step="0.000001">
+      </div>
+      <div>
+        <label class="field-label" for="g-lon">Longitud (°)</label>
+        <input id="g-lon" class="field-input" type="number" placeholder="-70.1322" step="0.000001">
+      </div>
+      <div>
+        <label class="field-label" for="g-altitud">Altitud (m.s.n.m.)</label>
+        <input id="g-altitud" class="field-input" type="number" placeholder="3830" step="1">
+      </div>
+    </div>
+    <div style="margin-bottom:12px; margin-top:-6px;">
+      <button class="btn btn-outline btn-sm" onclick="APP.getGPS()" style="font-size:11px;">
+        📍 Obtener coordenadas GPS automáticas
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">02</span> Datos del Inspector y Fecha</h2>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="g-fecha">Fecha de Inspección <span class="req">*</span></label>
+        <input id="g-fecha" class="field-input" type="date">
+      </div>
+      <div>
+        <label class="field-label" for="g-hora">Hora de Inicio</label>
+        <input id="g-hora" class="field-input" type="time">
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="g-inspector">Nombre del Inspector <span class="req">*</span></label>
+        <input id="g-inspector" class="field-input" type="text" placeholder="Ing. Apellidos, Nombres">
+      </div>
+      <div>
+        <label class="field-label" for="g-cip">CIP / Colegiatura</label>
+        <input id="g-cip" class="field-input" type="text" placeholder="CIP 123456">
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="g-empresa">Empresa / Institución</label>
+        <input id="g-empresa" class="field-input" type="text" placeholder="Ej: UNA Puno — Fac. Ingeniería Civil">
+      </div>
+      <div>
+        <label class="field-label" for="g-propietario">Propietario / Cliente</label>
+        <input id="g-propietario" class="field-input" type="text" placeholder="Nombre del propietario">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">03</span> Descripción de la Estructura</h2>
+
+    <div class="field-group cols-3">
+      <div>
+        <label class="field-label" for="g-anio">Año de Construcción (aprox.)</label>
+        <input id="g-anio" class="field-input" type="number" placeholder="1990" min="1900" max="2025">
+      </div>
+      <div>
+        <label class="field-label" for="g-niveles">N.° de Niveles</label>
+        <input id="g-niveles" class="field-input" type="number" placeholder="4" min="1">
+      </div>
+      <div>
+        <label class="field-label" for="g-uso">Uso de la Edificación</label>
+        <select id="g-uso" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Residencial</option>
+          <option>Comercial</option>
+          <option>Institucional / Educativo</option>
+          <option>Industrial</option>
+          <option>Mixto</option>
+          <option>Otro</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="g-sistema">Sistema Estructural</label>
+        <select id="g-sistema" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Pórticos de concreto armado</option>
+          <option>Muros estructurales (placas)</option>
+          <option>Sistema dual (pórticos + placas)</option>
+          <option>Muros de albañilería confinada</option>
+          <option>Mixto</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="g-estado">Estado General Observado</label>
+        <select id="g-estado" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option value="Bueno">Bueno — Sin daños visibles significativos</option>
+          <option value="Regular">Regular — Daños leves a moderados</option>
+          <option value="Malo">Malo — Daños severos o estructurales</option>
+          <option value="Crítico">Crítico — Riesgo de colapso inmediato</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="g-obs-gen">Observaciones Generales <span class="req">*</span></label>
+        <textarea id="g-obs-gen" class="field-input" rows="3" placeholder="Descripción del estado general, condiciones de acceso, limitaciones de inspección, antecedentes sísmicos, etc."></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-accent btn-full mt-8" onclick="APP.saveDatos()">
+      ✓ Guardar datos generales y continuar
+    </button>
+  </div>
+
+  <div class="rules-box">
+    <strong>📌 Código A-02 — Inspección Visual y Levantamiento de Estado Actual — Fase 2</strong>
+    <ul>
+      <li>Registrar <strong>tipo, ubicación, dirección y extensión</strong> de cada anomalía detectada.</li>
+      <li>Para fisuras: medir con <strong>fisurómetro</strong> y registrar ancho (mm), longitud (cm) y orientación.</li>
+      <li>Distinguir entre daños <strong>activos</strong> (en progreso) y <strong>pasivos</strong> (estabilizados).</li>
+      <li>Fotografiar <strong>cada anomalía</strong> con referencia de escala visible en la imagen.</li>
+      <li>Ubicar cada anomalía por <strong>nivel, eje estructural y elemento</strong>.</li>
+      <li>Las cimentaciones solo se inspeccionan si son accesibles; en caso contrario, indicar como <em>no visible</em>.</li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 2: ELEMENTOS ESTRUCTURALES
+══════════════════════════════════════════ -->
+<div id="panel-elementos" class="panel" role="tabpanel">
+
+  <!-- Alertas -->
+  <div id="alert-el-err" class="alert alert-err" role="alert" aria-live="assertive">
+    <span>✕</span>
+    <span id="alert-el-err-msg"></span>
+    <button class="alert-close" onclick="APP.hideAlert('alert-el-err')">✕</button>
+  </div>
+
+  <!-- Barra de tipo de elemento -->
+  <div class="element-type-bar">
+    <button class="el-type-btn active" onclick="APP.setElType('columna',this)" data-type="columna">
+      <span class="el-ico">🏛</span><span>Columna</span>
+    </button>
+    <button class="el-type-btn" onclick="APP.setElType('viga',this)" data-type="viga">
+      <span class="el-ico">━</span><span>Viga</span>
+    </button>
+    <button class="el-type-btn" onclick="APP.setElType('losa',this)" data-type="losa">
+      <span class="el-ico">⬜</span><span>Losa</span>
+    </button>
+    <button class="el-type-btn" onclick="APP.setElType('muro',this)" data-type="muro">
+      <span class="el-ico">🧱</span><span>Muro</span>
+    </button>
+    <button class="el-type-btn" onclick="APP.setElType('cimentacion',this)" data-type="cimentacion">
+      <span class="el-ico">⛏</span><span>Cimentación</span>
+    </button>
+    <button class="el-type-btn" onclick="APP.setElType('nudo',this)" data-type="nudo">
+      <span class="el-ico">🔩</span><span>Nudo V-C</span>
+    </button>
+  </div>
+
+  <!-- FORMULARIO DE ANOMALÍA -->
+  <div class="card" id="anomaly-form-card">
+    <h2 class="card-title" id="anomaly-form-title"><span class="num">01</span> Nueva Anomalía — <span id="el-type-label">Columna</span></h2>
+
+    <!-- Identificación del elemento -->
+    <div class="field-group cols-3">
+      <div>
+        <label class="field-label" for="el-id">ID Elemento <span class="req">*</span></label>
+        <input id="el-id" class="field-input" type="text" placeholder="Ej: C-01, V-03">
+      </div>
+      <div>
+        <label class="field-label" for="el-nivel">Nivel / Piso <span class="req">*</span></label>
+        <input id="el-nivel" class="field-input" type="text" placeholder="Ej: Nivel 2">
+      </div>
+      <div>
+        <label class="field-label" for="el-eje">Eje Estructural</label>
+        <input id="el-eje" class="field-input" type="text" placeholder="Ej: Eje A-3">
+      </div>
+    </div>
+
+    <!-- CAMPOS ESPECÍFICOS POR TIPO DE ELEMENTO -->
+    <!-- Columnas -->
+    <div id="fields-columna" class="anomaly-fields">
+      <div class="subsection-title">Columna — Patologías</div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Verticalidad</label>
+          <select class="field-input anom-field" data-key="col_verticalidad">
+            <option value="">— Sin anomalía —</option>
+            <option>Desplome leve (&lt;H/500)</option>
+            <option>Desplome moderado (H/500–H/200)</option>
+            <option>Desplome severo (&gt;H/200)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Fisuras Verticales</label>
+          <select class="field-input anom-field" data-key="col_fisura_vert">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisura vertical leve (&lt;0.2 mm)</option>
+            <option>Fisura vertical moderada (0.2–0.5 mm)</option>
+            <option>Fisura vertical severa (&gt;0.5 mm)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Fisuras Diagonales (Cortante)</label>
+          <select class="field-input anom-field" data-key="col_fisura_diag">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisura diagonal leve</option>
+            <option>Fisura diagonal moderada</option>
+            <option>Fisura diagonal severa</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Desconchamientos</label>
+          <select class="field-input anom-field" data-key="col_desconch">
+            <option value="">— Sin anomalía —</option>
+            <option>Desconchamiento superficial</option>
+            <option>Desconchamiento con acero expuesto</option>
+            <option>Disgregación del concreto</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Exposición de Acero de Refuerzo</label>
+          <select class="field-input anom-field" data-key="col_acero">
+            <option value="">— Sin anomalía —</option>
+            <option>Acero expuesto sin corrosión</option>
+            <option>Acero expuesto con corrosión leve</option>
+            <option>Acero expuesto con corrosión severa</option>
+            <option>Pérdida de sección de acero</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Humedad / Eflorescencias</label>
+          <select class="field-input anom-field" data-key="col_humedad">
+            <option value="">— Sin anomalía —</option>
+            <option>Humedad superficial</option>
+            <option>Eflorescencias (manchas blancas)</option>
+            <option>Filtración activa</option>
+            <option>Humedad por capilaridad</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Aplastamiento / Compresión</label>
+          <select class="field-input anom-field" data-key="col_compresion">
+            <option value="">— Sin anomalía —</option>
+            <option>Aplastamiento leve del concreto</option>
+            <option>Aplastamiento severo</option>
+            <option>Pandeo de barras de refuerzo</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Recubrimiento</label>
+          <select class="field-input anom-field" data-key="col_recub">
+            <option value="">— Sin anomalía —</option>
+            <option>Recubrimiento insuficiente visible</option>
+            <option>Recubrimiento desprendido parcialmente</option>
+            <option>Recubrimiento desprendido totalmente</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vigas -->
+    <div id="fields-viga" class="anomaly-fields hidden">
+      <div class="subsection-title">Viga — Patologías</div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Flecha / Deformación Excesiva</label>
+          <select class="field-input anom-field" data-key="vig_flecha">
+            <option value="">— Sin anomalía —</option>
+            <option>Flecha leve (&lt;L/500)</option>
+            <option>Flecha moderada (L/500–L/250)</option>
+            <option>Flecha severa (&gt;L/250)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Fisuras de Flexión (zona central)</label>
+          <select class="field-input anom-field" data-key="vig_fisura_flex">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisura vertical leve (intradós)</option>
+            <option>Fisura vertical moderada (intradós)</option>
+            <option>Fisura vertical severa (intradós)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Fisuras de Cortante (zonas de apoyo)</label>
+          <select class="field-input anom-field" data-key="vig_fisura_cort">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisura inclinada leve (&lt;45°)</option>
+            <option>Fisura inclinada moderada (45°)</option>
+            <option>Fisura inclinada severa (&gt;45°)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Eflorescencias / Humedad</label>
+          <select class="field-input anom-field" data-key="vig_eflor">
+            <option value="">— Sin anomalía —</option>
+            <option>Eflorescencias leves</option>
+            <option>Eflorescencias generalizadas</option>
+            <option>Filtración activa</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Pérdida de Sección / Desconchamientos</label>
+          <select class="field-input anom-field" data-key="vig_seccion">
+            <option value="">— Sin anomalía —</option>
+            <option>Pérdida superficial de sección</option>
+            <option>Pérdida moderada de sección</option>
+            <option>Pérdida severa de sección</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Corrosión del Acero</label>
+          <select class="field-input anom-field" data-key="vig_corrosion">
+            <option value="">— Sin anomalía —</option>
+            <option>Manchas de óxido visibles</option>
+            <option>Acero expuesto con corrosión</option>
+            <option>Pérdida de sección de acero</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Losas -->
+    <div id="fields-losa" class="anomaly-fields hidden">
+      <div class="subsection-title">Losa — Patologías</div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Deflexión / Deformación</label>
+          <select class="field-input anom-field" data-key="los_deflexion">
+            <option value="">— Sin anomalía —</option>
+            <option>Deflexión leve (&lt;L/500)</option>
+            <option>Deflexión moderada</option>
+            <option>Deflexión severa (&gt;L/250)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Fisuras en Mapa / Retracción</label>
+          <select class="field-input anom-field" data-key="los_fisuras_mapa">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisuras en mapa leves</option>
+            <option>Fisuras en mapa generalizadas</option>
+            <option>Fisuras en mapa severas</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Fisuras Radiales (zona de columnas)</label>
+          <select class="field-input anom-field" data-key="los_fisuras_rad">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisuras radiales leves</option>
+            <option>Fisuras radiales moderadas</option>
+            <option>Fisuras radiales severas (punzonamiento)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Filtraciones / Humedad</label>
+          <select class="field-input anom-field" data-key="los_filtracion">
+            <option value="">— Sin anomalía —</option>
+            <option>Humedad localizada</option>
+            <option>Filtración activa puntual</option>
+            <option>Filtración generalizada</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Estado del Recubrimiento</label>
+          <select class="field-input anom-field" data-key="los_recub">
+            <option value="">— Sin anomalía —</option>
+            <option>Desprendimiento localizado</option>
+            <option>Desprendimiento generalizado</option>
+            <option>Acero expuesto</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Eflorescencias / Manchas</label>
+          <select class="field-input anom-field" data-key="los_eflor">
+            <option value="">— Sin anomalía —</option>
+            <option>Manchas de humedad</option>
+            <option>Eflorescencias leves</option>
+            <option>Eflorescencias severas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Muros Estructurales -->
+    <div id="fields-muro" class="anomaly-fields hidden">
+      <div class="subsection-title">Muro Estructural — Patologías</div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Grietas Diagonales (sismo)</label>
+          <select class="field-input anom-field" data-key="mur_diag">
+            <option value="">— Sin anomalía —</option>
+            <option>Grieta diagonal leve (&lt;1 mm)</option>
+            <option>Grieta diagonal moderada (1–3 mm)</option>
+            <option>Grieta diagonal severa (&gt;3 mm)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Desplome / Inclinación</label>
+          <select class="field-input anom-field" data-key="mur_desplome">
+            <option value="">— Sin anomalía —</option>
+            <option>Desplome leve</option>
+            <option>Desplome moderado</option>
+            <option>Desplome severo</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Humedad por Capilaridad</label>
+          <select class="field-input anom-field" data-key="mur_capilar">
+            <option value="">— Sin anomalía —</option>
+            <option>Humedad capilar leve (h &lt;30 cm)</option>
+            <option>Humedad capilar moderada (30–80 cm)</option>
+            <option>Humedad capilar severa (&gt;80 cm)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Separación Muro–Columna</label>
+          <select class="field-input anom-field" data-key="mur_separacion">
+            <option value="">— Sin anomalía —</option>
+            <option>Separación leve (&lt;2 mm)</option>
+            <option>Separación moderada (2–5 mm)</option>
+            <option>Separación severa (&gt;5 mm)</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Grietas por Irregularidad / Asentamiento</label>
+          <select class="field-input anom-field" data-key="mur_asent">
+            <option value="">— Sin anomalía —</option>
+            <option>Grietas por movimiento diferencial</option>
+            <option>Grietas por asentamiento</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Eflorescencias / Sales</label>
+          <select class="field-input anom-field" data-key="mur_eflor">
+            <option value="">— Sin anomalía —</option>
+            <option>Eflorescencias puntuales</option>
+            <option>Eflorescencias generalizadas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cimentaciones -->
+    <div id="fields-cimentacion" class="anomaly-fields hidden">
+      <div class="subsection-title">Cimentación — Patologías (solo si visible)</div>
+      <div class="info-box">
+        <span>ℹ</span> Las cimentaciones solo se inspeccionan si son accesibles. Si no son visibles, registrar como "No visible — inspección limitada".
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Accesibilidad</label>
+          <select class="field-input anom-field" data-key="cim_acceso">
+            <option value="">— Seleccionar —</option>
+            <option>Visible y accesible</option>
+            <option>Parcialmente visible</option>
+            <option>No visible — inspección limitada</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Asentamientos Visibles</label>
+          <select class="field-input anom-field" data-key="cim_asent">
+            <option value="">— Sin anomalía —</option>
+            <option>Asentamiento leve uniforme</option>
+            <option>Asentamiento diferencial</option>
+            <option>Asentamiento severo</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Socavación / Erosión</label>
+          <select class="field-input anom-field" data-key="cim_socav">
+            <option value="">— Sin anomalía —</option>
+            <option>Erosión superficial leve</option>
+            <option>Socavación moderada</option>
+            <option>Socavación severa</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Exposición de Cimientos</label>
+          <select class="field-input anom-field" data-key="cim_exposicion">
+            <option value="">— Sin anomalía —</option>
+            <option>Cimiento expuesto parcialmente</option>
+            <option>Cimiento expuesto totalmente</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Humedad / Filtraciones en Cimiento</label>
+          <select class="field-input anom-field" data-key="cim_humedad">
+            <option value="">— Sin anomalía —</option>
+            <option>Humedad leve</option>
+            <option>Filtración activa</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Fisuras en Cimiento</label>
+          <select class="field-input anom-field" data-key="cim_fisuras">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisuras leves (&lt;0.3 mm)</option>
+            <option>Fisuras moderadas (0.3–1 mm)</option>
+            <option>Fisuras severas (&gt;1 mm)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Nudos Viga-Columna -->
+    <div id="fields-nudo" class="anomaly-fields hidden">
+      <div class="subsection-title">Nudo Viga–Columna — Patologías</div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Fisuras por Esfuerzos Concentrados</label>
+          <select class="field-input anom-field" data-key="nud_fisuras">
+            <option value="">— Sin anomalía —</option>
+            <option>Fisuras leves en nudo</option>
+            <option>Fisuras moderadas en nudo</option>
+            <option>Fisuras severas — posible falla</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Desprendimiento del Recubrimiento</label>
+          <select class="field-input anom-field" data-key="nud_recub">
+            <option value="">— Sin anomalía —</option>
+            <option>Desprendimiento puntual</option>
+            <option>Desprendimiento generalizado</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group cols-2">
+        <div>
+          <label class="field-label">Adherencia / Mala Ejecución</label>
+          <select class="field-input anom-field" data-key="nud_adheren">
+            <option value="">— Sin anomalía —</option>
+            <option>Mala adherencia viga–columna</option>
+            <option>Segregación del concreto visible</option>
+            <option>Cangrejeras (vacios internos visibles)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Corrosión en Nudo</label>
+          <select class="field-input anom-field" data-key="nud_corrosion">
+            <option value="">— Sin anomalía —</option>
+            <option>Manchas de óxido en recubrimiento</option>
+            <option>Acero expuesto con corrosión</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAMPOS COMUNES -->
+    <div class="divider"></div>
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label">Severidad General <span class="req">*</span></label>
+        <div class="sev-group">
+          <label class="sev-option" data-sev="L">
+            <input type="radio" name="el-sev" value="Leve">
+            <span class="sev-letter" style="color:#27ae60">L</span>
+            <span class="sev-word">Leve</span>
+          </label>
+          <label class="sev-option" data-sev="M">
+            <input type="radio" name="el-sev" value="Moderado">
+            <span class="sev-letter" style="color:#e67e22">M</span>
+            <span class="sev-word">Moderado</span>
+          </label>
+          <label class="sev-option" data-sev="G">
+            <input type="radio" name="el-sev" value="Grave">
+            <span class="sev-letter" style="color:#c0392b">G</span>
+            <span class="sev-word">Grave</span>
+          </label>
+          <label class="sev-option" data-sev="C">
+            <input type="radio" name="el-sev" value="Crítico">
+            <span class="sev-letter" style="color:#8e44ad">C</span>
+            <span class="sev-word">Crítico</span>
+          </label>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Estado del Daño</label>
+        <select class="field-input" id="el-estado-dano">
+          <option value="">— Seleccionar —</option>
+          <option value="Activo">Activo (en progreso)</option>
+          <option value="Pasivo">Pasivo (estabilizado)</option>
+          <option value="Incierto">Incierto</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label">Observaciones del Elemento</label>
+        <textarea class="field-input" id="el-obs" rows="2" placeholder="Detalles adicionales, dimensiones, referencia de eje, etc."></textarea>
+      </div>
+    </div>
+
+    <!-- REGISTRO FOTOGRÁFICO INTEGRADO -->
+    <div class="divider"></div>
+    <h3 class="subsection-title" style="margin-bottom:10px;">📷 Registro Fotográfico del Elemento</h3>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="el-foto-lat">Latitud GPS de la Foto</label>
+        <input id="el-foto-lat" class="field-input" type="number" placeholder="-15.489300" step="0.000001">
+      </div>
+      <div>
+        <label class="field-label" for="el-foto-lon">Longitud GPS de la Foto</label>
+        <input id="el-foto-lon" class="field-input" type="number" placeholder="-70.132200" step="0.000001">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="el-foto-ubic-det">Ubicación Detallada de la Foto</label>
+        <input id="el-foto-ubic-det" class="field-input" type="text" placeholder="Ej: Nivel 2, Columna C-01, cara Norte, zona baja">
+      </div>
+    </div>
+
+    <!-- Área de captura de fotos -->
+    <div class="photo-capture-area" id="el-photo-area">
+      <div class="photo-capture-grid" id="el-photo-preview"></div>
+
+      <div class="photo-btns">
+        <!-- Botón cámara (móvil) -->
+        <label class="btn btn-photo-cam" id="btn-camera-label" title="Tomar foto con cámara">
+          <input type="file" id="el-foto-cam" accept="image/*" capture="environment" multiple style="display:none" onchange="APP.handlePhotoCapture(event,'camera')">
+          📸 Tomar Foto
+        </label>
+        <!-- Botón galería / archivo -->
+        <label class="btn btn-photo-file" title="Adjuntar imagen desde archivo">
+          <input type="file" id="el-foto-file" accept="image/*" multiple style="display:none" onchange="APP.handlePhotoCapture(event,'file')">
+          🖼 Adjuntar Imagen
+        </label>
+        <!-- Limpiar fotos del elemento actual -->
+        <button class="btn btn-outline btn-sm" onclick="APP.clearCurrentPhotos()" title="Eliminar fotos no guardadas">
+          ✕ Limpiar
+        </button>
+      </div>
+
+      <div class="photo-hint">
+        Las fotos se guardarán con la anomalía al presionar <strong>Guardar Elemento</strong>.
+        Se recomienda incluir escala de referencia (regla, cinta) en cada imagen.
+      </div>
+    </div>
+
+    <!-- Acciones del formulario -->
+    <div class="form-footer" style="position:relative;border-top:none;padding:12px 0 0 0;background:transparent;">
+      <button class="btn btn-outline" onclick="APP.clearElementForm()">🗑 Limpiar</button>
+      <button class="btn btn-accent" onclick="APP.saveElement()">✓ Guardar Elemento</button>
+    </div>
+  </div>
+
+  <!-- LISTA DE ELEMENTOS REGISTRADOS -->
+  <div class="card">
+    <h2 class="card-title"><span class="num">02</span> Elementos Registrados
+      <button class="btn btn-outline btn-sm" style="margin-left:auto; font-size:11px;" onclick="APP.addExtraElement()">+ Agregar Nuevo</button>
+    </h2>
+
+    <!-- Filtros -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="APP.filterElements('all',this)">Todos</button>
+      <button class="filter-btn" onclick="APP.filterElements('columna',this)">Columnas</button>
+      <button class="filter-btn" onclick="APP.filterElements('viga',this)">Vigas</button>
+      <button class="filter-btn" onclick="APP.filterElements('losa',this)">Losas</button>
+      <button class="filter-btn" onclick="APP.filterElements('muro',this)">Muros</button>
+      <button class="filter-btn" onclick="APP.filterElements('cimentacion',this)">Cimentación</button>
+      <button class="filter-btn" onclick="APP.filterElements('nudo',this)">Nudos</button>
+    </div>
+
+    <div id="elements-list-container">
+      <div class="empty-state">
+        <span class="empty-ico">🏗</span>
+        <div class="empty-title">Sin elementos registrados</div>
+        <div class="empty-sub">Completa el formulario de anomalía y presiona "Guardar Elemento".</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 3: DIMENSIONAMIENTO DE FISURAS
+══════════════════════════════════════════ -->
+<div id="panel-fisuras" class="panel" role="tabpanel">
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">01</span> Registro con Fisurómetro</h2>
+    <div class="info-box">
+      <span>📏</span> Usa un fisurómetro calibrado para medir el ancho de las fisuras. El límite admisible para concreto armado expuesto al ambiente es generalmente <strong>0.3 mm</strong> (NTE E.060 / ACI 318).
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="fis-elemento">Elemento Referenciado <span class="req">*</span></label>
+        <input id="fis-elemento" class="field-input" type="text" placeholder="Ej: Columna C-03, Nivel 1">
+      </div>
+      <div>
+        <label class="field-label" for="fis-tipo">Tipo de Fisura</label>
+        <select id="fis-tipo" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Fisura vertical (flexión)</option>
+          <option>Fisura diagonal (cortante)</option>
+          <option>Fisura horizontal</option>
+          <option>Fisura en mapa (retracción)</option>
+          <option>Fisura radial (punzonamiento)</option>
+          <option>Grieta longitudinal (corrosión)</option>
+          <option>Otra</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group cols-3">
+      <div>
+        <label class="field-label" for="fis-ancho">Ancho Máximo (mm) <span class="req">*</span></label>
+        <input id="fis-ancho" class="field-input" type="number" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div>
+        <label class="field-label" for="fis-long">Longitud (cm)</label>
+        <input id="fis-long" class="field-input" type="number" placeholder="0" step="0.1" min="0">
+      </div>
+      <div>
+        <label class="field-label" for="fis-prof">Profundidad Estimada</label>
+        <select id="fis-prof" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Superficial (recubrimiento)</option>
+          <option>Media (1/2 sección)</option>
+          <option>Profunda (pasante)</option>
+          <option>No determinada</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="fis-orientacion">Orientación</label>
+        <select id="fis-orientacion" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Vertical (0° – 20°)</option>
+          <option>Diagonal (20° – 70°)</option>
+          <option>Horizontal (70° – 90°)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="fis-actividad">Actividad</label>
+        <select id="fis-actividad" class="field-input">
+          <option value="">— Seleccionar —</option>
+          <option>Activa (bordes limpios, en progreso)</option>
+          <option>Pasiva (bordes sucios, estabilizada)</option>
+          <option>Incierta</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Semáforo de severidad según ancho -->
+    <div id="fis-semaforo" class="fis-semaforo hidden">
+      <div class="sem-dot" id="sem-dot"></div>
+      <div id="sem-text" class="sem-text"></div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="fis-obs">Observaciones de la Fisura</label>
+        <textarea id="fis-obs" class="field-input" rows="2" placeholder="Patrón, causa probable, observaciones adicionales…"></textarea>
+      </div>
+    </div>
+
+    <!-- Foto específica de la fisura -->
+    <div class="subsection-title" style="margin-bottom:8px;">📷 Foto de la Fisura</div>
+    <div class="photo-btns">
+      <label class="btn btn-photo-cam">
+        <input type="file" id="fis-foto-cam" accept="image/*" capture="environment" style="display:none" onchange="APP.handleFisuraPhoto(event)">
+        📸 Tomar Foto
+      </label>
+      <label class="btn btn-photo-file">
+        <input type="file" id="fis-foto-file" accept="image/*" style="display:none" onchange="APP.handleFisuraPhoto(event)">
+        🖼 Adjuntar
+      </label>
+    </div>
+    <div id="fis-photo-preview" style="margin-top:8px;"></div>
+
+    <button class="btn btn-accent mt-8" onclick="APP.saveFisura()">✓ Registrar Fisura</button>
+  </div>
+
+  <!-- Lista de fisuras registradas -->
+  <div class="card">
+    <h2 class="card-title"><span class="num">02</span> Fisuras Registradas</h2>
+    <div id="fisuras-list">
+      <div class="empty-state">
+        <span class="empty-ico">📏</span>
+        <div class="empty-title">Sin mediciones registradas</div>
+        <div class="empty-sub">Completa el formulario de fisurómetro y guarda cada medición.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla resumen de fisuras -->
+  <div class="card" id="fis-tabla-card" style="display:none">
+    <h2 class="card-title"><span class="num">03</span> Tabla Resumen — Dimensionamiento</h2>
+    <div class="table-scroll">
+      <table class="data-table" id="fis-tabla">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Elemento</th>
+            <th>Tipo</th>
+            <th>Ancho (mm)</th>
+            <th>Long. (cm)</th>
+            <th>Orientación</th>
+            <th>Actividad</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody id="fis-tabla-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 4: GALERÍA DE FOTOS
+══════════════════════════════════════════ -->
+<div id="panel-fotos" class="panel" role="tabpanel">
+
+  <div class="list-header">
+    <div class="list-title">Galería Fotográfica</div>
+    <div class="list-actions">
+      <button class="btn btn-accent btn-sm" onclick="APP.exportPhotosZip()">🖼 Descargar todas</button>
+    </div>
+  </div>
+
+  <div id="gallery-filter" class="filter-bar">
+    <button class="filter-btn active" onclick="APP.filterGallery('all',this)">Todas</button>
+    <button class="filter-btn" onclick="APP.filterGallery('columna',this)">Columnas</button>
+    <button class="filter-btn" onclick="APP.filterGallery('viga',this)">Vigas</button>
+    <button class="filter-btn" onclick="APP.filterGallery('losa',this)">Losas</button>
+    <button class="filter-btn" onclick="APP.filterGallery('muro',this)">Muros</button>
+    <button class="filter-btn" onclick="APP.filterGallery('fisura',this)">Fisurómetro</button>
+  </div>
+
+  <div id="gallery-info" class="gallery-info" style="display:none"></div>
+
+  <div id="gallery-container" class="gallery-grid">
+    <div class="empty-state">
+      <span class="empty-ico">📷</span>
+      <div class="empty-title">Sin fotografías</div>
+      <div class="empty-sub">Las fotos tomadas o adjuntadas en los registros aparecerán aquí con sus metadatos.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 5: DOCUMENTOS Y NORMATIVA
+══════════════════════════════════════════ -->
+<div id="panel-docs" class="panel" role="tabpanel">
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">01</span> Plan de Trabajo</h2>
+    <div class="info-box">
+      <span>📋</span> Adjunta o referencia el Plan de Trabajo de la inspección. El archivo quedará vinculado al registro de esta inspección.
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="doc-pt-nombre">Nombre del Documento</label>
+        <input id="doc-pt-nombre" class="field-input" type="text" placeholder="Ej: Plan de Trabajo — Inspección Edificio Los Andes">
+      </div>
+      <div>
+        <label class="field-label" for="doc-pt-version">Versión</label>
+        <input id="doc-pt-version" class="field-input" type="text" placeholder="Ej: v1.0 — Rev. 00">
+      </div>
+    </div>
+
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="doc-pt-fecha">Fecha del Documento</label>
+        <input id="doc-pt-fecha" class="field-input" type="date">
+      </div>
+      <div>
+        <label class="field-label" for="doc-pt-elaborado">Elaborado por</label>
+        <input id="doc-pt-elaborado" class="field-input" type="text" placeholder="Nombre del responsable">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label" for="doc-pt-resumen">Resumen / Alcance del Plan</label>
+        <textarea id="doc-pt-resumen" class="field-input" rows="3" placeholder="Descripción del alcance, metodología y actividades planeadas…"></textarea>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div>
+        <label class="field-label">Adjuntar Archivo del Plan de Trabajo</label>
+        <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+          <input type="file" id="doc-pt-file" accept=".pdf,.doc,.docx,.xlsx,.xls" style="display:none" onchange="APP.handleDocUpload(event,'pt')">
+          📎 Seleccionar archivo (PDF / Word / Excel)
+        </label>
+        <div id="doc-pt-file-info" class="file-info-text" style="margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <button class="btn btn-accent mt-8" onclick="APP.saveDoc('pt')">✓ Guardar Plan de Trabajo</button>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">02</span> Normativa Aplicable</h2>
+
+    <div id="norms-list">
+      <!-- Las normas se renderizan aquí -->
+    </div>
+
+    <button class="btn btn-outline" onclick="APP.addNorm()" style="margin-top:4px;">+ Agregar Norma</button>
+
+    <!-- Template de norma -->
+    <template id="norm-template">
+      <div class="norm-item card-inner">
+        <div class="field-group cols-3">
+          <div>
+            <label class="field-label">Norma / Código</label>
+            <input type="text" class="field-input norm-codigo" placeholder="Ej: NTE E.060">
+          </div>
+          <div>
+            <label class="field-label">Versión / Año</label>
+            <input type="text" class="field-input norm-version" placeholder="Ej: 2009">
+          </div>
+          <div>
+            <label class="field-label">Artículo / Sección</label>
+            <input type="text" class="field-input norm-articulo" placeholder="Ej: Art. 9.5.2">
+          </div>
+        </div>
+        <div class="field-group cols-2">
+          <div>
+            <label class="field-label">Descripción / Alcance</label>
+            <input type="text" class="field-input norm-desc" placeholder="Ej: Límites de fisuras en elementos a flexión">
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button class="btn btn-danger btn-sm" onclick="APP.removeNorm(this)">✕ Eliminar norma</button>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">03</span> Documentos Adjuntados</h2>
+    <div id="docs-attached-list">
+      <div class="empty-state" style="padding:24px 0;">
+        <span class="empty-ico" style="font-size:32px;">📁</span>
+        <div class="empty-title" style="font-size:16px;">Sin documentos adjuntados</div>
+        <div class="empty-sub">Los documentos guardados aparecerán aquí.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     PANEL 6: RESUMEN GENERAL
+══════════════════════════════════════════ -->
+<div id="panel-resumen" class="panel" role="tabpanel">
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">01</span> Estadísticas de la Inspección</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="s-elementos">0</div><div class="stat-lbl">Elementos</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-fisuras">0</div><div class="stat-lbl">Fisuras</div></div>
+      <div class="stat-card"><div class="stat-val" id="s-fotos">0</div><div class="stat-lbl">Fotos</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#27ae60" id="s-leve">0</div><div class="stat-lbl">Leve</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#e67e22" id="s-moderado">0</div><div class="stat-lbl">Moderado</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#c0392b" id="s-grave">0</div><div class="stat-lbl">Grave</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">02</span> Datos de la Obra</h2>
+    <div id="resumen-obra" class="tramo-info-text">— No hay datos de obra guardados —</div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">03</span> Distribución de Anomalías por Elemento</h2>
+    <div id="resumen-anomalias" class="text-muted text-sm">— Sin datos —</div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">04</span> Fisura más Crítica Registrada</h2>
+    <div id="resumen-fisura-critica" class="text-muted text-sm">— Sin mediciones —</div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title"><span class="num">05</span> Firma del Responsable</h2>
+    <div class="field-group cols-2">
+      <div>
+        <label class="field-label" for="firma-nombre">Inspector Responsable</label>
+        <input id="firma-nombre" class="field-input" type="text" placeholder="Nombre completo">
+      </div>
+      <div>
+        <label class="field-label" for="firma-cargo">Cargo / Especialidad</label>
+        <input id="firma-cargo" class="field-input" type="text" placeholder="Ej: Ingeniero Civil Estructurista">
+      </div>
+    </div>
+    <div style="margin-top:12px;">
+      <label class="field-label">Firma Digital (dibujar)</label>
+      <canvas id="signature-canvas" class="signature-pad"></canvas>
+      <div style="margin-top:6px; display:flex; gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="APP.clearSignature()">✕ Borrar firma</button>
+        <button class="btn btn-outline btn-sm" onclick="APP.saveSignature()">✓ Guardar firma</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="resumen-actions">
+    <button class="btn btn-accent" onclick="APP.exportXLSX()">⬇ Exportar Excel</button>
+    <button class="btn btn-outline" onclick="APP.exportCSV()">⬇ Exportar CSV</button>
+    <button class="btn btn-outline" onclick="APP.exportPhotosZip()">🖼 Descargar Fotos</button>
+    <button class="btn btn-outline" onclick="window.print()">🖨 Imprimir</button>
+    <button class="btn btn-danger" onclick="APP.clearAll()">🗑 Borrar todo</button>
+  </div>
+
+</div>
+
+</div><!-- /app-shell -->
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- MODAL: VER FOTO AMPLIADA -->
+<div class="modal-overlay" id="photo-modal" onclick="APP.closePhotoModal()" role="dialog" aria-modal="true">
+  <div class="photo-modal-content" onclick="event.stopPropagation()">
+    <button class="photo-modal-close" onclick="APP.closePhotoModal()">✕</button>
+    <img id="photo-modal-img" src="" alt="Fotografía de anomalía estructural">
+    <div id="photo-modal-caption" class="photo-modal-caption"></div>
+    <div class="photo-modal-nav">
+      <button class="btn btn-outline btn-sm" onclick="APP.navPhotoModal(-1)">← Anterior</button>
+      <span id="photo-modal-counter" class="text-mono text-muted text-sm"></span>
+      <button class="btn btn-outline btn-sm" onclick="APP.navPhotoModal(1)">Siguiente →</button>
+    </div>
+    <div class="photo-modal-actions">
+      <a id="photo-modal-download" class="btn btn-accent btn-sm" download>⬇ Descargar</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRMAR BORRAR -->
+<div class="modal-overlay" id="del-modal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-title">Eliminar registro</div>
+    <p class="text-muted" style="font-size:14px;">¿Seguro que deseas eliminar este elemento y sus fotografías? Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="APP.closeDelModal()">Cancelar</button>
+      <button class="btn btn-danger" onclick="APP.confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
